@@ -1,4 +1,4 @@
-# baymax-voice
+# nuigurumi-voice
 
 ベイマックスのぬいぐるみに ATOM Echo S3R（M5Stack）を仕込んで、Gemini と音声で話せるようにする個人プロジェクト。
 

@@ -1,0 +1,5 @@
+# 実物の設定（APIキーを含む）はコミットしない
+data/.config.yaml
+.config.yaml
+.env
+*.local.yaml

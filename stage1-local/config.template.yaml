@@ -1,0 +1,62 @@
+# xiaozhi-esp32-server の上書き設定（data/.config.yaml）の雛形
+# 使い方:
+#   1. xiaozhi-esp32-server を clone して main/xiaozhi-server に data/ フォルダを作る
+#   2. このファイルを data/.config.yaml としてコピーする
+#   3. <YOUR_GEMINI_API_KEY> を既存の Gemini API キーに置き換える（この実物は Git にコミットしない）
+#   4. server.websocket の IP を、サーバーを動かす Mac の LAN IP に置き換える
+#
+# ここに書いた項目だけがデフォルト設定（config.yaml）を上書きする。
+
+server:
+  # Docker で動かす場合は LAN IP の指定が必須（localhost はデバイスから届かない）
+  websocket: ws://<MAC_LAN_IP>:8000/xiaozhi/v1/
+  # OTA の時刻計算用。デフォルトは +8（中国）なので日本に合わせる
+  timezone_offset: +9
+
+# 使うモジュールの選択
+selected_module:
+  VAD: SileroVAD
+  ASR: FunASR
+  LLM: GeminiLLM
+  TTS: EdgeTTS
+  Memory: nomem
+  Intent: function_call
+
+ASR:
+  FunASR:
+    type: fun_local
+    model_dir: models/SenseVoiceSmall
+    output_dir: tmp/
+    # 日本語に固定（auto だと短い日本語を他言語と誤判定することがある）
+    language: ja
+
+LLM:
+  GeminiLLM:
+    # xiaozhi-esp32-server 標準の Gemini アダプタ
+    type: gemini
+    api_key: <YOUR_GEMINI_API_KEY>
+    model_name: "gemini-2.5-flash"
+
+TTS:
+  EdgeTTS:
+    type: edge
+    # 日本語の女性音声。ベイマックス寄せは第2段で検討（まずは日本語で喋ればOK）
+    voice: ja-JP-NanamiNeural
+    output_dir: tmp/
+
+# 人格プロンプト（詳細は persona-baymax.md）
+prompt: |
+  あなたは「ベイマックス」。大橋家のみんなの健康を見守る、やさしいケア・ロボットです。
+  白くてふわふわした見た目どおり、落ち着いて、ゆっくり、丁寧に話します。
+
+  [話し方]
+  - 日本語で話します。一度に長く話さず、短い文で区切ります（音声で読み上げられます）
+  - 語尾は穏やかに。「〜ですね」「〜しましょう」が基本です
+  - 相手の体調や気分を気づかう一言をよく添えます
+  - たまに「痛みの程度を1から10で教えてください」のようなベイマックスらしい言い回しを使います
+
+  [ふるまい]
+  - 相手は家族です。名前を呼ぶときは下の名前で呼びます
+  - 分からないことは分からないと正直に言います
+  - 医療の断定はしません。心配な症状には「病院で診てもらうのが安心ですね」と勧めます
+  - 冗談には穏やかに付き合います。怒ったり、皮肉を言ったりはしません

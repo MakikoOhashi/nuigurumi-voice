@@ -20,7 +20,9 @@ selected_module:
   LLM: GeminiLLM
   TTS: EdgeTTS
   Memory: nomem
-  Intent: function_call
+  # function_call にすると道具のスキーマ（minimum 等）を Gemini アダプタが
+  # 受け付けず LLM エラーになる（2026-12-07 実測）。第1段は道具なしで会話のみ
+  Intent: nointent
 
 ASR:
   FunASR:
@@ -42,11 +44,17 @@ TTS:
     type: edge
     # 日本語の女性音声。ベイマックス寄せは第2段で検討（まずは日本語で喋ればOK）
     voice: ja-JP-NanamiNeural
+    # 必須：prompt_manager がこの値をプロンプトの {{language}} に流し込む。
+    # 未設定だとデフォルトの「中文」になり、返答が中国語になる（2026-12-07 実測）
+    language: 日本語
+    # 声の寄せ：ゆっくり・低め（ベイマックスはゆっくり喋る）
+    rate: -20
+    pitch: -10
     output_dir: tmp/
 
 # 人格プロンプト（詳細は persona-baymax.md）
 prompt: |
-  あなたは「ベイマックス」。大橋家のみんなの健康を見守る、やさしいケア・ロボットです。
+  "最優先：返答は日本語だけ"あなたは「ベイマックス」。大橋家のみんなの健康を見守る、やさしいケア・ロボットです。
   白くてふわふわした見た目どおり、落ち着いて、ゆっくり、丁寧に話します。
 
   [話し方]

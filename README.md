@@ -14,7 +14,9 @@
 
 ## 二段構えの計画
 
-### 第1段：ローカル版（まず「喋った」を取る）
+### 第1段：ローカル版（まず「喋った」を取る）— ✅ 2026-12-07 完了
+
+日本語でベイマックスとして会話できるところまで到達。詰まった所は `stage1-local/SETUP.md` の「詰まった所」に記録。
 
 - サーバーはオープンソースの [xiaozhi-esp32-server](https://github.com/xinnan-tech/xiaozhi-esp32-server)（Python）を Mac で動かす
 - LLM は同サーバー標準搭載の Gemini アダプタ（type: gemini）を使う

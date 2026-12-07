@@ -40,3 +40,20 @@ docker compose up -d   # 手順の詳細は上流リポジトリの docs を正�
 
 - ウェイクワード or ボタンで話しかけて、日本語で返事が返れば第1段完了
 - 詰まった所・応答速度の体感を `../stage2-workers/comparison.md` の比較メモに残す（第2段の材料）
+
+## 5. 実績（2026-12-07 完了）
+
+- conda 環境（Python 3.10）で `python app.py` 起動。SenseVoiceSmall は modelscope から取得
+- デバイス（atom-echos3r、FW 2.6.0）が自前サーバーへ OTA 取得→WebSocket 接続→日本語の音声認識（FunASR）→Gemini 応答→EdgeTTS 再生まで成立
+- 起動し直し手順：`main/xiaozhi-server` で conda 環境を有効化→`ipconfig getifaddr en0` で IP を確認（変わっていれば data/.config.yaml の IP を書き換え）→`python app.py`→デバイスを抜き挿し
+
+## 6. 詰まった所（2026-12-07 実測）
+
+- **OTA URL の保存が反映されない**：macOS の接続アシスタント（キャプティブ画面）で Advanced タブを保存しても値が残らないことがある。実ブラウザ（Chrome）で `http://192.168.4.1` を開いて保存し、再読み込みで値が残ることを確認する
+- **設定モードに入れない**：接続先 Wi-Fi（テザリング）が生きていると通常モードに入ってしまう。テザリング OFF で電源を入れ直すと設定モードに留まる。前面ボタン3回クリックでも入れる
+- **iPhone テザリングは ESP32 から見えにくい**：「設定＞インターネット共有」の画面を開いている間が最も見つけやすい
+- **起動順序**：デバイスは起動時に OTA を取りに行く。サーバー（Mac）が先に正しい IP で待ち受けていないと取得に失敗し、公式サーバーにつないで Verification code を要求してくる（＝自前サーバーに来ていないサイン）
+- **Gemini の道具スキーマエラー**：`Unknown field for Schema: minimum`。Intent を `nointent` にして回避（config.template.yaml 参照）
+- **Gemini の timeout 引数エラー**：`GenerativeModel.generate_content() got an unexpected keyword argument 'timeout'`。上流 `core/providers/llm/gemini/gemini.py` の `timeout=self.timeout,` を `request_options={"timeout": self.timeout},` に書き換える（google.generativeai の版違い。上流を更新したら再確認）
+- **返答が中国語になる**：TTS の `language` 未設定が原因（SETUP の config 参照）。EdgeTTS の日本語音声が中国語文を漢字読みして「われすけてき」みたいになる
+- **YAML の全角スペース**：日本語入力のまま字下げすると全角スペースが混ざって読み込みエラーになる
